@@ -28,17 +28,19 @@ public class PacientePanel extends JPanel {
 
     public PacientePanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Novo paciente"));
+        form.setBorder(Util.secao("Novo paciente"));
         Util.linha(form, 0, "Nome*", txtNome);
         Util.linha(form, 1, "CPF* (somente números)", txtCpf);
         Util.linha(form, 2, "Nascimento (dd/mm/aaaa)", txtNascimento);
         Util.linha(form, 3, "Telefone", txtTelefone);
         JButton btnSalvar = new JButton("Salvar");
+        Util.primario(btnSalvar);
         btnSalvar.addActionListener(e -> salvar());
         JButton btnLimpar = new JButton("Limpar");
+        Util.secundario(btnLimpar);
         btnLimpar.addActionListener(e -> limpar());
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botoes.add(btnSalvar);
@@ -53,9 +55,11 @@ public class PacientePanel extends JPanel {
         busca.add(new JLabel("Buscar (nome ou CPF):"));
         busca.add(txtBusca);
         JButton btnBuscar = new JButton("Consultar");
+        Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());
         JButton btnExcluir = new JButton("Excluir selecionado");
+        Util.perigo(btnExcluir);
         btnExcluir.addActionListener(e -> excluir());
         busca.add(btnBuscar);
         busca.add(btnExcluir);
@@ -64,6 +68,7 @@ public class PacientePanel extends JPanel {
         centro.add(busca, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabela), BorderLayout.CENTER);
 
+        Util.estilizarTabela(tabela);
         add(form, BorderLayout.NORTH);
         add(centro, BorderLayout.CENTER);
         carregar();

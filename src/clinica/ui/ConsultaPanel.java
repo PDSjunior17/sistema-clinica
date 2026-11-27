@@ -34,17 +34,19 @@ public class ConsultaPanel extends JPanel {
 
     public ConsultaPanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Agendar consulta"));
+        form.setBorder(Util.secao("Agendar consulta"));
         Util.linha(form, 0, "Paciente*", cmbPaciente);
         Util.linha(form, 1, "Médico*", cmbMedico);
         Util.linha(form, 2, "Data/Hora* (dd/mm/aaaa hh:mm)", txtDataHora);
         Util.linha(form, 3, "Observações", txtObs);
         JButton btnSalvar = new JButton("Agendar");
+        Util.primario(btnSalvar);
         btnSalvar.addActionListener(e -> salvar());
         JButton btnAtualizar = new JButton("Atualizar listas");
+        Util.secundario(btnAtualizar);
         btnAtualizar.addActionListener(e -> atualizar());
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botoes.add(btnSalvar);
@@ -59,9 +61,11 @@ public class ConsultaPanel extends JPanel {
         busca.add(new JLabel("Buscar (paciente, médico ou data):"));
         busca.add(txtBusca);
         JButton btnBuscar = new JButton("Consultar");
+        Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());
         JButton btnExcluir = new JButton("Excluir selecionada");
+        Util.perigo(btnExcluir);
         btnExcluir.addActionListener(e -> excluir());
         busca.add(btnBuscar);
         busca.add(btnExcluir);
@@ -70,6 +74,7 @@ public class ConsultaPanel extends JPanel {
         centro.add(busca, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabela), BorderLayout.CENTER);
 
+        Util.estilizarTabela(tabela);
         add(form, BorderLayout.NORTH);
         add(centro, BorderLayout.CENTER);
         atualizar();
