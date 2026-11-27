@@ -75,7 +75,7 @@ class BarChart extends JComponent {
         }
 
         int max = Math.max(4, dados.values().stream().mapToInt(Integer::intValue).max().orElse(1));
-        int margemEsq = 32, margemBase = 28, margemTopo = 22;
+        int margemEsq = 32, margemBase = 40, margemTopo = 22;
         int areaH = h - margemBase - margemTopo;
         int areaW = w - margemEsq - 8;
 
@@ -115,13 +115,18 @@ class BarChart extends JComponent {
                 g2.drawString(t, x + (larg - fm.stringWidth(t)) / 2 - 2, y - 6);
                 g2.setFont(g2.getFont().deriveFont(Font.PLAIN));
             }
-            // rótulo (truncado se necessário)
+            // rótulo em até duas linhas (ex.: "27" / "nov"), truncado se necessário
             g2.setColor(i == hover ? new Color(0x111827) : Util.TEXTO_SUAVE);
-            String rot = en.getKey();
-            while (rot.length() > 3 && fm.stringWidth(rot) > slot - 4) {
-                rot = rot.substring(0, rot.length() - 2) + "…";
+            g2.setFont(g2.getFont().deriveFont(11f));
+            FontMetrics fmr = g2.getFontMetrics();
+            String[] linhas = en.getKey().split(" ", 2);
+            for (int l = 0; l < linhas.length; l++) {
+                String rot = linhas[l];
+                while (rot.length() > 3 && fmr.stringWidth(rot) > slot - 2) {
+                    rot = rot.substring(0, rot.length() - 2) + "…";
+                }
+                g2.drawString(rot, margemEsq + i * slot + (slot - fmr.stringWidth(rot)) / 2, h - 22 + l * 14);
             }
-            g2.drawString(rot, margemEsq + i * slot + (slot - fm.stringWidth(rot)) / 2, h - 8);
             i++;
         }
         g2.dispose();

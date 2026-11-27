@@ -72,8 +72,8 @@ public class DashboardPanel extends JPanel {
         Util.aplicarRenderizadorStatus(tabela, 1);
         // Data/Hora e Status com largura fixa; Paciente e Médico dividem o restante
         var cm = tabela.getColumnModel();
-        cm.getColumn(0).setMinWidth(135);
-        cm.getColumn(0).setMaxWidth(135);
+        cm.getColumn(0).setMinWidth(112);
+        cm.getColumn(0).setMaxWidth(112);
         cm.getColumn(1).setMinWidth(105);
         cm.getColumn(1).setMaxWidth(105);
         JPanel painelProximas = cartao();
@@ -154,7 +154,7 @@ public class DashboardPanel extends JPanel {
             modelo.setRowCount(0);
             List<Consulta> prox = dao.proximas(8);
             for (Consulta k : prox) {
-                modelo.addRow(new Object[]{k.getDataHora(), Util.status(k.getDataHora()), k.getNomePaciente(), k.getNomeMedico()});
+                modelo.addRow(new Object[]{Util.dataCurta(k.getDataHora()), Util.status(k.getDataHora()), k.getNomePaciente(), k.getNomeMedico()});
             }
             carregarGrafico();
             lblSaudacao.setText(saudacao() + "! Atualizado às "

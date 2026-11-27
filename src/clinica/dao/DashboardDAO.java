@@ -16,7 +16,7 @@ import java.util.Map;
 public class DashboardDAO {
 
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter DIA_CURTO = DateTimeFormatter.ofPattern("dd/MM");
+    private static final String[] MES = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     /** Expressão SQL que converte "dd/MM/yyyy HH:mm" em "yyyy-MM-dd HH:mm" (ordenável). */
@@ -87,7 +87,7 @@ public class DashboardDAO {
         LocalDate hoje = LocalDate.now();
         for (int i = 0; i < dias; i++) {
             LocalDate d = hoje.plusDays(i);
-            mapa.put(DIA_CURTO.format(d), consultasNoDia(d));
+            mapa.put(String.format("%02d %s", d.getDayOfMonth(), MES[d.getMonthValue() - 1]), consultasNoDia(d));
         }
         return mapa;
     }

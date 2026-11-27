@@ -114,6 +114,25 @@ final class Util {
         return t;
     }
 
+    private static final String[] MES = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
+
+    /** Abreviação do mês com as 3 primeiras letras, em português (ex.: "nov"). */
+    static String mes3(LocalDate d) {
+        return MES[d.getMonthValue() - 1];
+    }
+
+    /** "27 nov 14:30" (o ano só aparece quando não é o ano atual: "05 jan 2027 09:00"). */
+    static String dataCurta(String dataHora) {
+        try {
+            LocalDateTime dt = LocalDateTime.parse(dataHora, DATA_HORA);
+            String ano = dt.getYear() == LocalDate.now().getYear() ? "" : " " + dt.getYear();
+            return String.format("%02d %s%s %02d:%02d", dt.getDayOfMonth(), mes3(dt.toLocalDate()), ano,
+                    dt.getHour(), dt.getMinute());
+        } catch (DateTimeParseException e) {
+            return dataHora;
+        }
+    }
+
     /** Situação de uma consulta: "Hoje", "Agendada" ou "Realizada". */
     static String status(String dataHora) {
         try {
