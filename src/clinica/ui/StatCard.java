@@ -61,9 +61,9 @@ class StatCard extends JPanel {
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(hover ? new Color(0xF8FAFF) : Color.WHITE);
+        g2.setColor(hover ? new Color(0xF0FDFA) : Color.WHITE);
         g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
-        g2.setColor(hover ? cor : new Color(0xE5E7EB));
+        g2.setColor(hover ? cor : Tema.BORDA);
         g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
         g2.setColor(cor);
         g2.fillRoundRect(0, 14, 4, getHeight() - 28, 4, 4);

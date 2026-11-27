@@ -24,13 +24,13 @@ public class DashboardPanel extends JPanel {
     private final JComboBox<String> cmbVisao =
             new JComboBox<>(new String[]{"Por especialidade", "Próximos 7 dias", "Próximos 14 dias"});
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new String[]{"Data/Hora", "Paciente", "Médico"}, 0) {
+            new String[]{"Data/Hora", "Status", "Paciente", "Médico"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
             return false;
         }
     };
-    private final JTable tabela = new JTable(modelo);
+    private final JTable tabela = Util.tabela(modelo, "Nenhuma consulta agendada");
     private final JLabel lblSaudacao = new JLabel();
 
     /** @param navegar chamado com o nome da página destino (usado pelos cartões e atalhos). */
@@ -45,10 +45,10 @@ public class DashboardPanel extends JPanel {
         topo.add(lblSaudacao, BorderLayout.WEST);
         topo.add(btnAtualizar, BorderLayout.EAST);
 
-        cardPacientes = new StatCard("PACIENTES", new Color(0x2563EB), () -> navegar.accept("Pacientes"));
-        cardMedicos = new StatCard("MÉDICOS", new Color(0x059669), () -> navegar.accept("Médicos"));
-        cardHoje = new StatCard("CONSULTAS HOJE", new Color(0xD97706), () -> navegar.accept("Consultas"));
-        cardFuturas = new StatCard("CONSULTAS FUTURAS", new Color(0x7C3AED), () -> navegar.accept("Consultas"));
+        cardPacientes = new StatCard("PACIENTES", Tema.PRIMARIA, () -> navegar.accept("Pacientes"));
+        cardMedicos = new StatCard("MÉDICOS", new Color(0x1D4ED8), () -> navegar.accept("Médicos"));
+        cardHoje = new StatCard("CONSULTAS HOJE", Tema.STATUS_HOJE, () -> navegar.accept("Consultas"));
+        cardFuturas = new StatCard("CONSULTAS FUTURAS", new Color(0x6D28D9), () -> navegar.accept("Consultas"));
         JPanel cartoes = new JPanel(new GridLayout(1, 4, 16, 0));
         cartoes.add(cardPacientes);
         cartoes.add(cardMedicos);
@@ -69,8 +69,10 @@ public class DashboardPanel extends JPanel {
         // Próximas consultas + ações rápidas
         JLabel tp = new JLabel("Próximas consultas");
         tp.setFont(tp.getFont().deriveFont(Font.BOLD, 15f));
-        Util.estilizarTabela(tabela);
-        tabela.setRowHeight(28);
+        Util.aplicarRenderizadorStatus(tabela, 1);
+        tabela.getColumnModel().getColumn(0).setMinWidth(130);
+        tabela.getColumnModel().getColumn(0).setPreferredWidth(135);
+        tabela.getColumnModel().getColumn(1).setMinWidth(95);
         JPanel painelProximas = cartao();
         painelProximas.add(tp, BorderLayout.NORTH);
         JScrollPane sp = new JScrollPane(tabela);
@@ -108,7 +110,7 @@ public class DashboardPanel extends JPanel {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(Color.WHITE);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
-                g2.setColor(new Color(0xE5E7EB));
+                g2.setColor(Tema.BORDA);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
                 g2.dispose();
             }
@@ -139,7 +141,7 @@ public class DashboardPanel extends JPanel {
             modelo.setRowCount(0);
             List<Consulta> prox = dao.proximas(8);
             for (Consulta k : prox) {
-                modelo.addRow(new Object[]{k.getDataHora(), k.getNomePaciente(), k.getNomeMedico()});
+                modelo.addRow(new Object[]{k.getDataHora(), Util.status(k.getDataHora()), k.getNomePaciente(), k.getNomeMedico()});
             }
             carregarGrafico();
             lblSaudacao.setText(saudacao() + "! Atualizado às "

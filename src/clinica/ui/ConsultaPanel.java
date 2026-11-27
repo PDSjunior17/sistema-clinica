@@ -8,8 +8,6 @@ import clinica.model.Medico;
 import clinica.model.Paciente;
 
 import com.github.lgooddatepicker.components.DatePicker;
-import com.github.lgooddatepicker.components.DatePickerSettings;
-import com.github.lgooddatepicker.optionalusertools.DateVetoPolicy;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -20,7 +18,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Locale;
 import java.util.List;
 
 public class ConsultaPanel extends JPanel {
@@ -30,18 +27,18 @@ public class ConsultaPanel extends JPanel {
     private final MedicoDAO medicoDao = new MedicoDAO();
     private final JComboBox<Paciente> cmbPaciente = new JComboBox<>();
     private final JComboBox<Medico> cmbMedico = new JComboBox<>();
-    private final DatePicker seletorData = criarSeletorData();
+    private final DatePicker seletorData = Util.seletorData(true);
     private final JSpinner relogio = criarRelogio();
     private final JTextField txtObs = new JTextField(30);
     private final JTextField txtBusca = new JTextField(20);
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new String[]{"ID", "Data/Hora", "Paciente", "Médico", "Observações"}, 0) {
+            new String[]{"ID", "Data/Hora", "Status", "Paciente", "Médico", "Observações"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
             return false;
         }
     };
-    private final JTable tabela = new JTable(modelo);
+    private final JTable tabela = Util.tabela(modelo, "Nenhuma consulta encontrada");
 
     public ConsultaPanel() {
         setLayout(new BorderLayout(8, 8));
@@ -86,7 +83,7 @@ public class ConsultaPanel extends JPanel {
         centro.add(busca, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabela), BorderLayout.CENTER);
 
-        Util.estilizarTabela(tabela);
+        Util.aplicarRenderizadorStatus(tabela, 2);
         add(form, BorderLayout.NORTH);
         add(centro, BorderLayout.CENTER);
         atualizar();
@@ -176,7 +173,7 @@ public class ConsultaPanel extends JPanel {
             List<Consulta> lista = dao.buscar(txtBusca.getText().trim());
             modelo.setRowCount(0);
             for (Consulta k : lista) {
-                modelo.addRow(new Object[]{k.getId(), k.getDataHora(), k.getNomePaciente(),
+                modelo.addRow(new Object[]{k.getId(), k.getDataHora(), Util.status(k.getDataHora()), k.getNomePaciente(),
                         k.getNomeMedico(), k.getObservacoes()});
             }
         } catch (SQLException e) {
@@ -199,25 +196,6 @@ public class ConsultaPanel extends JPanel {
         return c.getTime();
     }
 
-    /** Calendário em português: o usuário escolhe a data clicando; datas passadas ficam bloqueadas. */
-    private static DatePicker criarSeletorData() {
-        DatePickerSettings cfg = new DatePickerSettings(new Locale("pt", "BR"));
-        cfg.setFormatForDatesCommonEra("dd/MM/yyyy");
-        cfg.setAllowKeyboardEditing(false);
-        cfg.setAllowEmptyDates(true);
-        DatePicker dp = new DatePicker(cfg);
-        cfg.setSizeTextFieldMinimumWidthDefaultOverride(true);
-        cfg.setSizeTextFieldMinimumWidth(130);
-        cfg.setVetoPolicy(new DateVetoPolicy() {
-            @Override
-            public boolean isDateAllowed(LocalDate d) {
-                return !d.isBefore(LocalDate.now());
-            }
-        });
-        dp.getComponentDateTextField().setFont(dp.getComponentDateTextField().getFont().deriveFont(Font.BOLD, 14f));
-        return dp;
-    }
-
     /** Relógio digital: campo hh:mm onde se digita o horário (ou ajusta com as setas). */
     private static JSpinner criarRelogio() {
         SpinnerDateModel modelo = new SpinnerDateModel(horaPadrao(), null, null, Calendar.MINUTE);
@@ -227,7 +205,7 @@ public class ConsultaPanel extends JPanel {
         JTextField campo = ed.getTextField();
         campo.setHorizontalAlignment(JTextField.CENTER);
         campo.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
-        campo.setForeground(new Color(0x111827));
+        campo.setForeground(Tema.TEXTO);
         campo.setColumns(5);
         sp.setPreferredSize(new Dimension(120, 42));
         return sp;

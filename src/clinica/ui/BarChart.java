@@ -80,7 +80,7 @@ class BarChart extends JComponent {
         int areaW = w - margemEsq - 8;
 
         // Linhas de grade e eixo Y
-        g2.setColor(new Color(0xE5E7EB));
+        g2.setColor(new Color(0xE2EFEC));
         int passos = Math.min(max, 4);
         for (int i = 0; i <= passos; i++) {
             int y = margemTopo + areaH - areaH * i / passos;
@@ -88,7 +88,7 @@ class BarChart extends JComponent {
             g2.setColor(Util.TEXTO_SUAVE);
             String r = String.valueOf(Math.round((double) max * i / passos));
             g2.drawString(r, margemEsq - 8 - fm.stringWidth(r), y + 4);
-            g2.setColor(new Color(0xE5E7EB));
+            g2.setColor(new Color(0xE2EFEC));
         }
 
         int n = dados.size();
@@ -103,7 +103,7 @@ class BarChart extends JComponent {
             int y = margemTopo + areaH - altura;
             areas[i] = new Rectangle(margemEsq + i * slot, margemTopo, slot, areaH + margemBase);
 
-            g2.setColor(i == hover ? new Color(0x1D4ED8) : new Color(0x60A5FA));
+            g2.setColor(i == hover ? Tema.PRIMARIA : new Color(0x2DD4BF));
             if (v > 0) {
                 g2.fill(new RoundRectangle2D.Float(x, y, larg, altura, 8, 8));
                 g2.fillRect(x, Math.max(y + altura - 8, y), larg, Math.min(8, altura)); // base reta

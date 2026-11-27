@@ -2,15 +2,16 @@ package clinica.ui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Janela principal: barra lateral de navegação + área de conteúdo com cabeçalho. */
 public class MainFrame extends JFrame {
 
-    private static final Color SIDEBAR = new Color(0x111827);
-    private static final Color SIDEBAR_HOVER = new Color(0x1F2937);
-
+    
     private final CardLayout cards = new CardLayout();
     private final JPanel conteudo = new JPanel(cards);
     private final JLabel titulo = new JLabel();
@@ -36,7 +37,8 @@ public class MainFrame extends JFrame {
         adicionarPagina("Médicos", medicos, medicos::carregar);
         adicionarPagina("Consultas", consultas, consultas::atualizar);
 
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 22f));
+        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 24f));
+        titulo.setForeground(Tema.TEXTO);
         titulo.setBorder(BorderFactory.createEmptyBorder(18, 24, 6, 24));
         JPanel direita = new JPanel(new BorderLayout());
         direita.setBackground(Color.WHITE);
@@ -52,11 +54,12 @@ public class MainFrame extends JFrame {
 
     private void montarSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(SIDEBAR);
+        sidebar.setBackground(Tema.LATERAL);
+        sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Tema.BORDA));
         sidebar.setPreferredSize(new Dimension(220, 0));
 
         JLabel marca = new JLabel("  ✚  Clínica");
-        marca.setForeground(Color.WHITE);
+        marca.setForeground(Tema.PRIMARIA);
         marca.setFont(marca.getFont().deriveFont(Font.BOLD, 20f));
         marca.setBorder(BorderFactory.createEmptyBorder(24, 12, 24, 12));
         sidebar.add(marca, BorderLayout.NORTH);
@@ -66,8 +69,8 @@ public class MainFrame extends JFrame {
         menu.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
         sidebar.add(menu, BorderLayout.CENTER);
 
-        JLabel rodape = new JLabel("Sistema para Clínica v2");
-        rodape.setForeground(new Color(0x6B7280));
+        JLabel rodape = new JLabel("Atalhos: Ctrl+1 a Ctrl+4");
+        rodape.setForeground(Tema.TEXTO_SUAVE);
         rodape.setBorder(BorderFactory.createEmptyBorder(12, 20, 16, 12));
         sidebar.add(rodape, BorderLayout.SOUTH);
         add(sidebar, BorderLayout.WEST);
@@ -79,14 +82,25 @@ public class MainFrame extends JFrame {
         b.setAlignmentX(Component.LEFT_ALIGNMENT);
         b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setForeground(new Color(0xD1D5DB));
+        b.setForeground(Tema.TEXTO);
         b.setFont(b.getFont().deriveFont(Font.PLAIN, 14f));
         b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.putClientProperty("FlatLaf.style",
-                "background: #111827; selectedBackground: #2563EB; hoverBackground: #1F2937;"
+                "background: #EAF5F3; selectedBackground: #0F766E; hoverBackground: #D3EBE7;"
                 + " selectedForeground: #FFFFFF; borderWidth: 0; focusWidth: 0; arc: 10;"
-                + " margin: 8,16,8,16; toolbar.hoverBackground: #1F2937");
+                + " margin: 10,16,10,16");
+        b.setToolTipText(nome + " (Ctrl+" + (botoes.size() + 1) + ")");
+        int tecla = botoes.size() + 1;
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke(KeyEvent.VK_0 + tecla, InputEvent.CTRL_DOWN_MASK), "ir" + nome);
+        getRootPane().getActionMap().put("ir" + nome, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                irPara(nome);
+            }
+        });
+        b.addItemListener(e -> b.setForeground(b.isSelected() ? Color.WHITE : Tema.TEXTO));
         b.addActionListener(e -> irPara(nome));
         grupo.add(b);
         menu.add(b);

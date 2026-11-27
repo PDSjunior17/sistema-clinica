@@ -23,7 +23,7 @@ public class MedicoPanel extends JPanel {
             return false;
         }
     };
-    private final JTable tabela = new JTable(modelo);
+    private final JTable tabela = Util.tabela(modelo, "Nenhum médico encontrado");
 
     public MedicoPanel() {
         setLayout(new BorderLayout(8, 8));
@@ -66,7 +66,6 @@ public class MedicoPanel extends JPanel {
         centro.add(busca, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabela), BorderLayout.CENTER);
 
-        Util.estilizarTabela(tabela);
         add(form, BorderLayout.NORTH);
         add(centro, BorderLayout.CENTER);
         carregar();
