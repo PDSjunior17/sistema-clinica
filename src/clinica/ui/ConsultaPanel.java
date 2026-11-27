@@ -7,10 +7,20 @@ import clinica.model.Consulta;
 import clinica.model.Medico;
 import clinica.model.Paciente;
 
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
+import com.github.lgooddatepicker.optionalusertools.DateVetoPolicy;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import java.util.List;
 
 public class ConsultaPanel extends JPanel {
@@ -20,7 +30,8 @@ public class ConsultaPanel extends JPanel {
     private final MedicoDAO medicoDao = new MedicoDAO();
     private final JComboBox<Paciente> cmbPaciente = new JComboBox<>();
     private final JComboBox<Medico> cmbMedico = new JComboBox<>();
-    private final JTextField txtDataHora = new JTextField(16);
+    private final DatePicker seletorData = criarSeletorData();
+    private final JSpinner relogio = criarRelogio();
     private final JTextField txtObs = new JTextField(30);
     private final JTextField txtBusca = new JTextField(20);
     private final DefaultTableModel modelo = new DefaultTableModel(
@@ -40,8 +51,9 @@ public class ConsultaPanel extends JPanel {
         form.setBorder(Util.secao("Agendar consulta"));
         Util.linha(form, 0, "Paciente*", cmbPaciente);
         Util.linha(form, 1, "Médico*", cmbMedico);
-        Util.linha(form, 2, "Data/Hora* (dd/mm/aaaa hh:mm)", txtDataHora);
-        Util.linha(form, 3, "Observações", txtObs);
+        Util.linha(form, 2, "Data* (clique no calendário)", compacto(seletorData));
+        Util.linha(form, 3, "Horário* (digite hh:mm)", compacto(relogio));
+        Util.linha(form, 4, "Observações", txtObs);
         JButton btnSalvar = new JButton("Agendar");
         Util.primario(btnSalvar);
         btnSalvar.addActionListener(e -> salvar());
@@ -52,7 +64,7 @@ public class ConsultaPanel extends JPanel {
         botoes.add(btnSalvar);
         botoes.add(btnAtualizar);
         GridBagConstraints g = new GridBagConstraints();
-        g.gridy = 4;
+        g.gridy = 5;
         g.gridx = 1;
         g.anchor = GridBagConstraints.WEST;
         form.add(botoes, g);
@@ -100,18 +112,33 @@ public class ConsultaPanel extends JPanel {
     private void salvar() {
         Paciente p = (Paciente) cmbPaciente.getSelectedItem();
         Medico m = (Medico) cmbMedico.getSelectedItem();
-        String dh = txtDataHora.getText().trim();
         if (p == null || m == null) {
             Util.erro(this, "Cadastre ao menos um paciente e um médico antes de agendar.");
             return;
         }
-        if (!Util.dataHoraValida(dh)) {
-            Util.erro(this, "Data/hora inválida. Use dd/mm/aaaa hh:mm (ex.: 10/12/2026 14:30).");
+        LocalDate data = seletorData.getDate();
+        if (data == null) {
+            Util.erro(this, "Escolha a data da consulta no calendário.");
             return;
         }
+        LocalTime hora;
+        try {
+            relogio.commitEdit();
+            hora = LocalTime.ofInstant(((Date) relogio.getValue()).toInstant(), java.time.ZoneId.systemDefault());
+        } catch (java.text.ParseException e) {
+            Util.erro(this, "Horário inválido. Digite no formato hh:mm (ex.: 14:30).");
+            return;
+        }
+        if (LocalDateTime.of(data, hora.withSecond(0).withNano(0)).isBefore(LocalDateTime.now())) {
+            Util.erro(this, "A consulta não pode ser agendada no passado.");
+            return;
+        }
+        String dh = data.format(clinica.model.Validacao.DATA) + " "
+                + hora.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
         try {
             dao.inserir(new Consulta(p.getId(), m.getId(), dh, txtObs.getText().trim()));
-            txtDataHora.setText("");
+            seletorData.clear();
+            relogio.setValue(horaPadrao());
             txtObs.setText("");
             carregar();
             Util.info(this, "Consulta agendada com sucesso.");
@@ -121,6 +148,8 @@ public class ConsultaPanel extends JPanel {
             } else {
                 Util.erro(this, Util.mensagemSql(e));
             }
+        } catch (IllegalArgumentException e) {
+            Util.erro(this, e.getMessage());
         }
     }
 
@@ -153,5 +182,54 @@ public class ConsultaPanel extends JPanel {
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
         }
+    }
+
+    /** Mantém o componente com tamanho natural, alinhado à esquerda. */
+    private static JPanel compacto(JComponent c) {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        p.add(c);
+        return p;
+    }
+
+    private static Date horaPadrao() {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, 8);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        return c.getTime();
+    }
+
+    /** Calendário em português: o usuário escolhe a data clicando; datas passadas ficam bloqueadas. */
+    private static DatePicker criarSeletorData() {
+        DatePickerSettings cfg = new DatePickerSettings(new Locale("pt", "BR"));
+        cfg.setFormatForDatesCommonEra("dd/MM/yyyy");
+        cfg.setAllowKeyboardEditing(false);
+        cfg.setAllowEmptyDates(true);
+        DatePicker dp = new DatePicker(cfg);
+        cfg.setSizeTextFieldMinimumWidthDefaultOverride(true);
+        cfg.setSizeTextFieldMinimumWidth(130);
+        cfg.setVetoPolicy(new DateVetoPolicy() {
+            @Override
+            public boolean isDateAllowed(LocalDate d) {
+                return !d.isBefore(LocalDate.now());
+            }
+        });
+        dp.getComponentDateTextField().setFont(dp.getComponentDateTextField().getFont().deriveFont(Font.BOLD, 14f));
+        return dp;
+    }
+
+    /** Relógio digital: campo hh:mm onde se digita o horário (ou ajusta com as setas). */
+    private static JSpinner criarRelogio() {
+        SpinnerDateModel modelo = new SpinnerDateModel(horaPadrao(), null, null, Calendar.MINUTE);
+        JSpinner sp = new JSpinner(modelo);
+        JSpinner.DateEditor ed = new JSpinner.DateEditor(sp, "HH:mm");
+        sp.setEditor(ed);
+        JTextField campo = ed.getTextField();
+        campo.setHorizontalAlignment(JTextField.CENTER);
+        campo.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
+        campo.setForeground(new Color(0x111827));
+        campo.setColumns(5);
+        sp.setPreferredSize(new Dimension(120, 42));
+        return sp;
     }
 }

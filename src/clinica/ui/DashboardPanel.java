@@ -39,8 +39,8 @@ public class DashboardPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(8, 24, 20, 24));
 
         lblSaudacao.setForeground(Util.TEXTO_SUAVE);
-        JButton btnAtualizar = Util.secundario(new JButton("⟳ Atualizar"));
-        btnAtualizar.addActionListener(e -> carregar());
+        JButton btnAtualizar = Util.secundario(new JButton("Atualizar"));
+        btnAtualizar.addActionListener(e -> carregar(true));
         JPanel topo = new JPanel(new BorderLayout());
         topo.add(lblSaudacao, BorderLayout.WEST);
         topo.add(btnAtualizar, BorderLayout.EAST);
@@ -120,17 +120,21 @@ public class DashboardPanel extends JPanel {
 
     /** Recarrega todos os indicadores, o gráfico e a lista. */
     public void carregar() {
+        carregar(false);
+    }
+
+    /** @param manual true quando o usuário clicou em Atualizar (mostra confirmação visual). */
+    private void carregar(boolean manual) {
         try {
             int hojeQtd = dao.consultasNoDia(LocalDate.now());
-            int pac = dao.contar("paciente");
-            int med = dao.contar("medico");
-            int total = dao.contar("consulta");
+            int pac = dao.contarPacientes();
+            int med = dao.contarMedicos();
+            int total = dao.contarConsultas();
             int fut = dao.consultasFuturas();
             cardPacientes.setDados(pac, "cadastrados");
             cardMedicos.setDados(med, "cadastrados");
             cardHoje.setDados(hojeQtd, hojeQtd == 1 ? "agendada para hoje" : "agendadas para hoje");
             cardFuturas.setDados(fut, "de " + total + " no total");
-            lblSaudacao.setText(saudacao() + "! Veja o resumo da clínica.");
 
             modelo.setRowCount(0);
             List<Consulta> prox = dao.proximas(8);
@@ -138,6 +142,9 @@ public class DashboardPanel extends JPanel {
                 modelo.addRow(new Object[]{k.getDataHora(), k.getNomePaciente(), k.getNomeMedico()});
             }
             carregarGrafico();
+            lblSaudacao.setText(saudacao() + "! Atualizado às "
+                    + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")) + ".");
+            repaint();
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
         }
