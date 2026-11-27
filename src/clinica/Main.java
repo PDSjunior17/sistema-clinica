@@ -12,8 +12,9 @@ public class Main {
         try {
             Conexao.criarTabelas();
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "Não foi possível conectar ao banco de dados:\n"
-                    + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace(); // detalhe técnico apenas no console
+            JOptionPane.showMessageDialog(null, "Não foi possível abrir o banco de dados (clinica.db).\n"
+                    + "Verifique se a pasta permite gravação e tente novamente.", "Erro", JOptionPane.ERROR_MESSAGE);
             return;
         }
         Tema.aplicar();
