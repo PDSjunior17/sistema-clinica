@@ -28,13 +28,13 @@ Requisito: **JDK 17 ou superior** no PATH. As bibliotecas já estão em `lib/`; 
 src/clinica/   Main, db/ (conexão), model/ (dados e validação), dao/ (SQL), ui/ (telas)
 lib/           bibliotecas .jar
 tools/         CargaDemo.java — teste de volume
-docs/          documentação e apresentação em PDF
+(PDFs)        publicados nas Releases do GitHub
 ```
 
 ## Documentação
 
-- **[docs/Documentacao_Sistema_Clinica.pdf](docs/Documentacao_Sistema_Clinica.pdf)** — documentação técnica completa (arquitetura, banco, manual com capturas de tela, todo o código explicado, segurança, testes).
-- [docs/Apresentacao_Versao_Moderna.pdf](docs/Apresentacao_Versao_Moderna.pdf) — apresentação passo a passo com capturas de tela.
+- **[Documentacao_Sistema_Clinica.pdf](https://github.com/PDSjunior17/sistema-clinica/releases/latest)** (baixar em Releases) — documentação técnica completa (arquitetura, banco, manual com capturas de tela, todo o código explicado, segurança, testes).
+- [Apresentacao_Versao_Moderna.pdf](https://github.com/PDSjunior17/sistema-clinica/releases/latest) (baixar em Releases) — apresentação passo a passo com capturas de tela.
 
 ## Teste de volume
 
