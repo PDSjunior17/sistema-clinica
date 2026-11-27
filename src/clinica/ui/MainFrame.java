@@ -28,7 +28,10 @@ public class MainFrame extends JFrame {
         MedicoPanel medicos = new MedicoPanel();
         ConsultaPanel consultas = new ConsultaPanel();
 
+        DashboardPanel dashboard = new DashboardPanel(this::irPara);
+
         montarSidebar();
+        adicionarPagina("Dashboard", dashboard, dashboard::carregar);
         adicionarPagina("Pacientes", pacientes, pacientes::carregar);
         adicionarPagina("Médicos", medicos, medicos::carregar);
         adicionarPagina("Consultas", consultas, consultas::atualizar);
@@ -41,7 +44,7 @@ public class MainFrame extends JFrame {
         direita.add(conteudo, BorderLayout.CENTER);
         add(direita, BorderLayout.CENTER);
 
-        irPara("Pacientes");
+        irPara("Dashboard");
         setSize(1100, 700);
         setMinimumSize(new Dimension(900, 600));
         setLocationRelativeTo(null);

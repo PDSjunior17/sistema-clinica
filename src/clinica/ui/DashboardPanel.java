@@ -1,0 +1,162 @@
+package clinica.ui;
+
+import clinica.dao.DashboardDAO;
+import clinica.model.Consulta;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Tela inicial: indicadores clicáveis, gráfico interativo e próximas consultas. */
+public class DashboardPanel extends JPanel {
+
+    private final DashboardDAO dao = new DashboardDAO();
+    private final StatCard cardPacientes;
+    private final StatCard cardMedicos;
+    private final StatCard cardHoje;
+    private final StatCard cardFuturas;
+    private final BarChart grafico = new BarChart();
+    private final JComboBox<String> cmbVisao =
+            new JComboBox<>(new String[]{"Por especialidade", "Próximos 7 dias", "Próximos 14 dias"});
+    private final DefaultTableModel modelo = new DefaultTableModel(
+            new String[]{"Data/Hora", "Paciente", "Médico"}, 0) {
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return false;
+        }
+    };
+    private final JTable tabela = new JTable(modelo);
+    private final JLabel lblSaudacao = new JLabel();
+
+    /** @param navegar chamado com o nome da página destino (usado pelos cartões e atalhos). */
+    public DashboardPanel(Consumer<String> navegar) {
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(8, 24, 20, 24));
+
+        lblSaudacao.setForeground(Util.TEXTO_SUAVE);
+        JButton btnAtualizar = Util.secundario(new JButton("⟳ Atualizar"));
+        btnAtualizar.addActionListener(e -> carregar());
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.add(lblSaudacao, BorderLayout.WEST);
+        topo.add(btnAtualizar, BorderLayout.EAST);
+
+        cardPacientes = new StatCard("PACIENTES", new Color(0x2563EB), () -> navegar.accept("Pacientes"));
+        cardMedicos = new StatCard("MÉDICOS", new Color(0x059669), () -> navegar.accept("Médicos"));
+        cardHoje = new StatCard("CONSULTAS HOJE", new Color(0xD97706), () -> navegar.accept("Consultas"));
+        cardFuturas = new StatCard("CONSULTAS FUTURAS", new Color(0x7C3AED), () -> navegar.accept("Consultas"));
+        JPanel cartoes = new JPanel(new GridLayout(1, 4, 16, 0));
+        cartoes.add(cardPacientes);
+        cartoes.add(cardMedicos);
+        cartoes.add(cardHoje);
+        cartoes.add(cardFuturas);
+
+        // Gráfico
+        cmbVisao.addActionListener(e -> carregarGrafico());
+        JLabel tg = new JLabel("Consultas");
+        tg.setFont(tg.getFont().deriveFont(Font.BOLD, 15f));
+        JPanel cabGrafico = new JPanel(new BorderLayout());
+        cabGrafico.add(tg, BorderLayout.WEST);
+        cabGrafico.add(cmbVisao, BorderLayout.EAST);
+        JPanel painelGrafico = cartao();
+        painelGrafico.add(cabGrafico, BorderLayout.NORTH);
+        painelGrafico.add(grafico, BorderLayout.CENTER);
+
+        // Próximas consultas + ações rápidas
+        JLabel tp = new JLabel("Próximas consultas");
+        tp.setFont(tp.getFont().deriveFont(Font.BOLD, 15f));
+        Util.estilizarTabela(tabela);
+        tabela.setRowHeight(28);
+        JPanel painelProximas = cartao();
+        painelProximas.add(tp, BorderLayout.NORTH);
+        JScrollPane sp = new JScrollPane(tabela);
+        sp.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        painelProximas.add(sp, BorderLayout.CENTER);
+
+        JButton b1 = Util.primario(new JButton("+ Paciente"));
+        b1.addActionListener(e -> navegar.accept("Pacientes"));
+        JButton b2 = Util.secundario(new JButton("+ Médico"));
+        b2.addActionListener(e -> navegar.accept("Médicos"));
+        JButton b3 = Util.secundario(new JButton("+ Consulta"));
+        b3.addActionListener(e -> navegar.accept("Consultas"));
+        JPanel atalhos = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        atalhos.add(b1);
+        atalhos.add(b2);
+        atalhos.add(b3);
+        painelProximas.add(atalhos, BorderLayout.SOUTH);
+
+        JPanel meio = new JPanel(new GridLayout(1, 2, 16, 0));
+        meio.add(painelGrafico);
+        meio.add(painelProximas);
+
+        JPanel norte = new JPanel(new BorderLayout(0, 14));
+        norte.add(topo, BorderLayout.NORTH);
+        norte.add(cartoes, BorderLayout.CENTER);
+        add(norte, BorderLayout.NORTH);
+        add(meio, BorderLayout.CENTER);
+    }
+
+    private JPanel cartao() {
+        JPanel p = new JPanel(new BorderLayout(0, 8)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(Color.WHITE);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.setColor(new Color(0xE5E7EB));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.dispose();
+            }
+        };
+        p.setOpaque(false);
+        p.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        return p;
+    }
+
+    /** Recarrega todos os indicadores, o gráfico e a lista. */
+    public void carregar() {
+        try {
+            int hojeQtd = dao.consultasNoDia(LocalDate.now());
+            int pac = dao.contar("paciente");
+            int med = dao.contar("medico");
+            int total = dao.contar("consulta");
+            int fut = dao.consultasFuturas();
+            cardPacientes.setDados(pac, "cadastrados");
+            cardMedicos.setDados(med, "cadastrados");
+            cardHoje.setDados(hojeQtd, hojeQtd == 1 ? "agendada para hoje" : "agendadas para hoje");
+            cardFuturas.setDados(fut, "de " + total + " no total");
+            lblSaudacao.setText(saudacao() + "! Veja o resumo da clínica.");
+
+            modelo.setRowCount(0);
+            List<Consulta> prox = dao.proximas(8);
+            for (Consulta k : prox) {
+                modelo.addRow(new Object[]{k.getDataHora(), k.getNomePaciente(), k.getNomeMedico()});
+            }
+            carregarGrafico();
+        } catch (SQLException e) {
+            Util.erro(this, Util.mensagemSql(e));
+        }
+    }
+
+    private void carregarGrafico() {
+        try {
+            switch (cmbVisao.getSelectedIndex()) {
+                case 0 -> grafico.setDados(dao.porEspecialidade());
+                case 1 -> grafico.setDados(dao.porDia(7));
+                default -> grafico.setDados(dao.porDia(14));
+            }
+        } catch (SQLException e) {
+            Util.erro(this, Util.mensagemSql(e));
+        }
+    }
+
+    private String saudacao() {
+        int h = LocalTime.now().getHour();
+        return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    }
+}
