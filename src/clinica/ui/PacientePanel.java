@@ -18,7 +18,7 @@ public class PacientePanel extends JPanel {
     private final JTextField txtCpf = new JTextField(14);
     private final DatePicker seletorNascimento = Util.seletorData(false);
     private final JTextField txtTelefone = new JTextField(15);
-    private final JTextField txtBusca = new JTextField(20);
+    private final JTextField txtBusca = new JTextField(24);
     private final DefaultTableModel modelo = new DefaultTableModel(
             new String[]{"ID", "Nome", "CPF", "Nascimento", "Idade", "Telefone"}, 0) {
         @Override
@@ -30,13 +30,14 @@ public class PacientePanel extends JPanel {
 
     public PacientePanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        setBorder(BorderFactory.createEmptyBorder(Tema.ESP_1, Tema.ESP_3, Tema.ESP_3, Tema.ESP_3));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(Util.secao("Novo paciente"));
         Util.linha(form, 0, "Nome*", txtNome);
-        Util.linha(form, 1, "CPF* (somente números)", txtCpf);
-        Util.linha(form, 2, "Nascimento (clique no calendário)", compacto(seletorNascimento));
+        txtCpf.putClientProperty("JTextField.placeholderText", "Somente números");
+        Util.linha(form, 1, "CPF*", txtCpf);
+        Util.linha(form, 2, "Nascimento", compacto(seletorNascimento));
         Util.linha(form, 3, "Telefone", txtTelefone);
         JButton btnSalvar = new JButton("Salvar");
         Util.primario(btnSalvar);
@@ -54,9 +55,10 @@ public class PacientePanel extends JPanel {
         form.add(botoes, g);
 
         JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.add(new JLabel("Buscar (nome ou CPF):"));
+        busca.add(new JLabel("Buscar:"));
+        txtBusca.putClientProperty("JTextField.placeholderText", "Nome ou CPF");
         busca.add(txtBusca);
-        JButton btnBuscar = new JButton("Consultar");
+        JButton btnBuscar = new JButton("Buscar");
         Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());

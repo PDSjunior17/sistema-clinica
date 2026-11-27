@@ -17,14 +17,15 @@ class StatCard extends JPanel {
         this.cor = cor;
         setOpaque(false);
         setLayout(new BorderLayout(0, 4));
-        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        setBorder(BorderFactory.createEmptyBorder(Tema.ESP_2, Tema.ESP_3, Tema.ESP_2, Tema.ESP_3));
 
         JLabel lblTitulo = new JLabel(titulo);
         lblTitulo.setForeground(Util.TEXTO_SUAVE);
-        lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 13f));
-        lblValor.setFont(lblValor.getFont().deriveFont(Font.BOLD, 34f));
+        lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, Tema.FONTE_CORPO));
+        lblValor.setFont(lblValor.getFont().deriveFont(Font.BOLD, 32f));
         lblValor.setForeground(cor);
         lblLegenda.setForeground(Util.TEXTO_SUAVE);
+        lblLegenda.setFont(lblLegenda.getFont().deriveFont(Tema.FONTE_LEGENDA));
         add(lblTitulo, BorderLayout.NORTH);
         add(lblValor, BorderLayout.CENTER);
         add(lblLegenda, BorderLayout.SOUTH);

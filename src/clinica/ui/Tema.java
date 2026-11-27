@@ -29,6 +29,17 @@ public final class Tema {
     public static final Color STATUS_AGENDADA = PRIMARIA;
     public static final Color STATUS_REALIZADA = new Color(0x6B7280);
 
+    // Escala de espaçamento (múltiplos de 8 px): mantém ritmo e alinhamento consistentes
+    public static final int ESP_1 = 8;
+    public static final int ESP_2 = 16;
+    public static final int ESP_3 = 24;
+
+    // Escala tipográfica: poucos tamanhos, cada um com um papel
+    public static final float FONTE_TITULO_PAGINA = 24f;
+    public static final float FONTE_TITULO_SECAO = 15f;
+    public static final float FONTE_CORPO = 14f;
+    public static final float FONTE_LEGENDA = 12f;
+
     private Tema() {
     }
 

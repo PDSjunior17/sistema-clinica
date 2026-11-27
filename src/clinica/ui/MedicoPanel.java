@@ -15,7 +15,7 @@ public class MedicoPanel extends JPanel {
     private final JTextField txtNome = new JTextField(20);
     private final JTextField txtCrm = new JTextField(12);
     private final JTextField txtEspecialidade = new JTextField(20);
-    private final JTextField txtBusca = new JTextField(20);
+    private final JTextField txtBusca = new JTextField(24);
     private final DefaultTableModel modelo = new DefaultTableModel(
             new String[]{"ID", "Nome", "CRM", "Especialidade"}, 0) {
         @Override
@@ -27,7 +27,7 @@ public class MedicoPanel extends JPanel {
 
     public MedicoPanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        setBorder(BorderFactory.createEmptyBorder(Tema.ESP_1, Tema.ESP_3, Tema.ESP_3, Tema.ESP_3));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(Util.secao("Novo médico"));
@@ -50,9 +50,10 @@ public class MedicoPanel extends JPanel {
         form.add(botoes, g);
 
         JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.add(new JLabel("Buscar (nome, CRM ou especialidade):"));
+        busca.add(new JLabel("Buscar:"));
+        txtBusca.putClientProperty("JTextField.placeholderText", "Nome, CRM ou especialidade");
         busca.add(txtBusca);
-        JButton btnBuscar = new JButton("Consultar");
+        JButton btnBuscar = new JButton("Buscar");
         Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());

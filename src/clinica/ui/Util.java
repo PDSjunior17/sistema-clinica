@@ -56,6 +56,10 @@ final class Util {
         t.setSelectionBackground(Tema.PRIMARIA_CLARA);
         t.setSelectionForeground(Tema.TEXTO);
         t.getTableHeader().setReorderingAllowed(false);
+        // cabeçalho alinhado à esquerda, igual ao conteúdo das células (princípio do alinhamento)
+        if (t.getTableHeader().getDefaultRenderer() instanceof DefaultTableCellRenderer h) {
+            h.setHorizontalAlignment(SwingConstants.LEFT);
+        }
         t.getTableHeader().putClientProperty("FlatLaf.style", "font: bold; height: 34");
         t.putClientProperty("FlatLaf.style", "showHorizontalLines: true; intercellSpacing: 0,1");
     }
@@ -197,6 +201,7 @@ final class Util {
         });
         dp.getComponentDateTextField().setFont(dp.getComponentDateTextField().getFont().deriveFont(Font.BOLD, 14f));
         dp.getComponentToggleCalendarButton().setToolTipText("Abrir calendário");
+        dp.getComponentDateTextField().putClientProperty("JTextField.placeholderText", "dd/mm/aaaa");
         return dp;
     }
 
