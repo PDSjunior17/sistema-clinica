@@ -2,6 +2,7 @@ package clinica.dao;
 
 import clinica.db.Conexao;
 import clinica.model.Medico;
+import clinica.model.Validacao;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 public class MedicoDAO {
 
     public void inserir(Medico m) throws SQLException {
+        Validacao.validar(m);
         String sql = "INSERT INTO medico (nome, crm, especialidade) VALUES (?, ?, ?)";
         try (Connection c = Conexao.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, m.getNome());
@@ -21,10 +23,10 @@ public class MedicoDAO {
 
     /** Lista médicos cujo nome, CRM ou especialidade contenha o filtro (vazio = todos). */
     public List<Medico> buscar(String filtro) throws SQLException {
-        String sql = "SELECT * FROM medico WHERE nome LIKE ? OR crm LIKE ? OR especialidade LIKE ? ORDER BY nome";
+        String sql = "SELECT * FROM medico WHERE nome LIKE ? ESCAPE '\\' OR crm LIKE ? ESCAPE '\\' OR especialidade LIKE ? ESCAPE '\\' ORDER BY nome";
         List<Medico> lista = new ArrayList<>();
         try (Connection c = Conexao.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
-            String like = "%" + filtro + "%";
+            String like = Sql.like(filtro);
             ps.setString(1, like);
             ps.setString(2, like);
             ps.setString(3, like);

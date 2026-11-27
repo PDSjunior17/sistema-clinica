@@ -2,6 +2,7 @@ package clinica.dao;
 
 import clinica.db.Conexao;
 import clinica.model.Consulta;
+import clinica.model.Validacao;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 public class ConsultaDAO {
 
     public void inserir(Consulta k) throws SQLException {
+        Validacao.validar(k);
         String sql = "INSERT INTO consulta (paciente_id, medico_id, data_hora, observacoes) VALUES (?, ?, ?, ?)";
         try (Connection c = Conexao.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, k.getPacienteId());
@@ -28,13 +30,13 @@ public class ConsultaDAO {
             FROM consulta c
             JOIN paciente p ON p.id = c.paciente_id
             JOIN medico m ON m.id = c.medico_id
-            WHERE p.nome LIKE ? OR m.nome LIKE ? OR c.data_hora LIKE ?
+            WHERE p.nome LIKE ? ESCAPE '\\' OR m.nome LIKE ? ESCAPE '\\' OR c.data_hora LIKE ? ESCAPE '\\'
             ORDER BY substr(c.data_hora, 7, 4) || substr(c.data_hora, 4, 2) || substr(c.data_hora, 1, 2)
                      || substr(c.data_hora, 12)
             """;
         List<Consulta> lista = new ArrayList<>();
         try (Connection c = Conexao.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
-            String like = "%" + filtro + "%";
+            String like = Sql.like(filtro);
             ps.setString(1, like);
             ps.setString(2, like);
             ps.setString(3, like);

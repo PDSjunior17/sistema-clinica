@@ -3,6 +3,8 @@ package clinica.ui;
 import clinica.dao.PacienteDAO;
 import clinica.model.Paciente;
 
+import com.github.lgooddatepicker.components.DatePicker;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -14,31 +16,34 @@ public class PacientePanel extends JPanel {
     private final PacienteDAO dao = new PacienteDAO();
     private final JTextField txtNome = new JTextField(20);
     private final JTextField txtCpf = new JTextField(14);
-    private final JTextField txtNascimento = new JTextField(10);
+    private final DatePicker seletorNascimento = Util.seletorData(false);
     private final JTextField txtTelefone = new JTextField(15);
-    private final JTextField txtBusca = new JTextField(20);
+    private final JTextField txtBusca = new JTextField(24);
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new String[]{"ID", "Nome", "CPF", "Nascimento", "Telefone"}, 0) {
+            new String[]{"ID", "Nome", "CPF", "Nascimento", "Idade", "Telefone"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
             return false;
         }
     };
-    private final JTable tabela = new JTable(modelo);
+    private final JTable tabela = Util.tabela(modelo, "Nenhum paciente encontrado");
 
     public PacientePanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setBorder(BorderFactory.createEmptyBorder(Tema.ESP_1, Tema.ESP_3, Tema.ESP_3, Tema.ESP_3));
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Novo paciente"));
+        form.setBorder(Util.secao("Novo paciente"));
         Util.linha(form, 0, "Nome*", txtNome);
-        Util.linha(form, 1, "CPF* (somente números)", txtCpf);
-        Util.linha(form, 2, "Nascimento (dd/mm/aaaa)", txtNascimento);
+        txtCpf.putClientProperty("JTextField.placeholderText", "Somente números");
+        Util.linha(form, 1, "CPF*", txtCpf);
+        Util.linha(form, 2, "Nascimento", compacto(seletorNascimento));
         Util.linha(form, 3, "Telefone", txtTelefone);
         JButton btnSalvar = new JButton("Salvar");
+        Util.primario(btnSalvar);
         btnSalvar.addActionListener(e -> salvar());
         JButton btnLimpar = new JButton("Limpar");
+        Util.secundario(btnLimpar);
         btnLimpar.addActionListener(e -> limpar());
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botoes.add(btnSalvar);
@@ -50,12 +55,15 @@ public class PacientePanel extends JPanel {
         form.add(botoes, g);
 
         JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.add(new JLabel("Buscar (nome ou CPF):"));
+        busca.add(new JLabel("Buscar:"));
+        txtBusca.putClientProperty("JTextField.placeholderText", "Nome ou CPF");
         busca.add(txtBusca);
-        JButton btnBuscar = new JButton("Consultar");
+        JButton btnBuscar = new JButton("Buscar");
+        Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());
         JButton btnExcluir = new JButton("Excluir selecionado");
+        Util.perigo(btnExcluir);
         btnExcluir.addActionListener(e -> excluir());
         busca.add(btnBuscar);
         busca.add(btnExcluir);
@@ -72,7 +80,8 @@ public class PacientePanel extends JPanel {
     private void salvar() {
         String nome = txtNome.getText().trim();
         String cpf = txtCpf.getText().replaceAll("\\D", "");
-        String nasc = txtNascimento.getText().trim();
+        java.time.LocalDate dn = seletorNascimento.getDate();
+        String nasc = dn == null ? "" : dn.format(clinica.model.Validacao.DATA);
         String tel = txtTelefone.getText().trim();
         if (nome.isEmpty()) {
             Util.erro(this, "Informe o nome do paciente.");
@@ -93,6 +102,8 @@ public class PacientePanel extends JPanel {
             Util.info(this, "Paciente cadastrado com sucesso.");
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
+        } catch (IllegalArgumentException e) {
+            Util.erro(this, e.getMessage());
         }
     }
 
@@ -123,7 +134,7 @@ public class PacientePanel extends JPanel {
             modelo.setRowCount(0);
             for (Paciente p : lista) {
                 modelo.addRow(new Object[]{p.getId(), p.getNome(), p.getCpf(),
-                        p.getDataNascimento(), p.getTelefone()});
+                        p.getDataNascimento(), Util.idade(p.getDataNascimento()), p.getTelefone()});
             }
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
@@ -133,8 +144,14 @@ public class PacientePanel extends JPanel {
     private void limpar() {
         txtNome.setText("");
         txtCpf.setText("");
-        txtNascimento.setText("");
+        seletorNascimento.clear();
         txtTelefone.setText("");
         txtNome.requestFocus();
+    }
+
+    private static JPanel compacto(JComponent c) {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        p.add(c);
+        return p;
     }
 }

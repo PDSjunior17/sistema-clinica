@@ -15,7 +15,7 @@ public class MedicoPanel extends JPanel {
     private final JTextField txtNome = new JTextField(20);
     private final JTextField txtCrm = new JTextField(12);
     private final JTextField txtEspecialidade = new JTextField(20);
-    private final JTextField txtBusca = new JTextField(20);
+    private final JTextField txtBusca = new JTextField(24);
     private final DefaultTableModel modelo = new DefaultTableModel(
             new String[]{"ID", "Nome", "CRM", "Especialidade"}, 0) {
         @Override
@@ -23,20 +23,22 @@ public class MedicoPanel extends JPanel {
             return false;
         }
     };
-    private final JTable tabela = new JTable(modelo);
+    private final JTable tabela = Util.tabela(modelo, "Nenhum médico encontrado");
 
     public MedicoPanel() {
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setBorder(BorderFactory.createEmptyBorder(Tema.ESP_1, Tema.ESP_3, Tema.ESP_3, Tema.ESP_3));
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Novo médico"));
+        form.setBorder(Util.secao("Novo médico"));
         Util.linha(form, 0, "Nome*", txtNome);
         Util.linha(form, 1, "CRM*", txtCrm);
         Util.linha(form, 2, "Especialidade*", txtEspecialidade);
         JButton btnSalvar = new JButton("Salvar");
+        Util.primario(btnSalvar);
         btnSalvar.addActionListener(e -> salvar());
         JButton btnLimpar = new JButton("Limpar");
+        Util.secundario(btnLimpar);
         btnLimpar.addActionListener(e -> limpar());
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botoes.add(btnSalvar);
@@ -48,12 +50,15 @@ public class MedicoPanel extends JPanel {
         form.add(botoes, g);
 
         JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.add(new JLabel("Buscar (nome, CRM ou especialidade):"));
+        busca.add(new JLabel("Buscar:"));
+        txtBusca.putClientProperty("JTextField.placeholderText", "Nome, CRM ou especialidade");
         busca.add(txtBusca);
-        JButton btnBuscar = new JButton("Consultar");
+        JButton btnBuscar = new JButton("Buscar");
+        Util.secundario(btnBuscar);
         btnBuscar.addActionListener(e -> carregar());
         txtBusca.addActionListener(e -> carregar());
         JButton btnExcluir = new JButton("Excluir selecionado");
+        Util.perigo(btnExcluir);
         btnExcluir.addActionListener(e -> excluir());
         busca.add(btnBuscar);
         busca.add(btnExcluir);
@@ -82,6 +87,8 @@ public class MedicoPanel extends JPanel {
             Util.info(this, "Médico cadastrado com sucesso.");
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
+        } catch (IllegalArgumentException e) {
+            Util.erro(this, e.getMessage());
         }
     }
 

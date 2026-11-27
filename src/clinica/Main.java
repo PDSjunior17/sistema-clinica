@@ -2,6 +2,7 @@ package clinica;
 
 import clinica.db.Conexao;
 import clinica.ui.MainFrame;
+import clinica.ui.Tema;
 
 import javax.swing.*;
 import java.sql.SQLException;
@@ -15,12 +16,7 @@ public class Main {
                     + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignored) {
-            }
-            new MainFrame().setVisible(true);
-        });
+        Tema.aplicar();
+        SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
     }
 }
