@@ -70,9 +70,12 @@ public class DashboardPanel extends JPanel {
         JLabel tp = new JLabel("Próximas consultas");
         tp.setFont(tp.getFont().deriveFont(Font.BOLD, 15f));
         Util.aplicarRenderizadorStatus(tabela, 1);
-        tabela.getColumnModel().getColumn(0).setMinWidth(130);
-        tabela.getColumnModel().getColumn(0).setPreferredWidth(135);
-        tabela.getColumnModel().getColumn(1).setMinWidth(95);
+        // Data/Hora e Status com largura fixa; Paciente e Médico dividem o restante
+        var cm = tabela.getColumnModel();
+        cm.getColumn(0).setMinWidth(135);
+        cm.getColumn(0).setMaxWidth(135);
+        cm.getColumn(1).setMinWidth(105);
+        cm.getColumn(1).setMaxWidth(105);
         JPanel painelProximas = cartao();
         painelProximas.add(tp, BorderLayout.NORTH);
         JScrollPane sp = new JScrollPane(tabela);
@@ -91,9 +94,19 @@ public class DashboardPanel extends JPanel {
         atalhos.add(b3);
         painelProximas.add(atalhos, BorderLayout.SOUTH);
 
-        JPanel meio = new JPanel(new GridLayout(1, 2, 16, 0));
-        meio.add(painelGrafico);
-        meio.add(painelProximas);
+        // Gráfico ocupa ~40% e a lista de consultas ~60% da largura
+        JPanel meio = new JPanel(new GridBagLayout());
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.fill = GridBagConstraints.BOTH;
+        gc.weighty = 1;
+        gc.gridx = 0;
+        gc.weightx = 0.4;
+        gc.insets = new Insets(0, 0, 0, 8);
+        meio.add(painelGrafico, gc);
+        gc.gridx = 1;
+        gc.weightx = 0.6;
+        gc.insets = new Insets(0, 8, 0, 0);
+        meio.add(painelProximas, gc);
 
         JPanel norte = new JPanel(new BorderLayout(0, 14));
         norte.add(topo, BorderLayout.NORTH);
