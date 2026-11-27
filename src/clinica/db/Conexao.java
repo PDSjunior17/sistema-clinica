@@ -26,6 +26,7 @@ public final class Conexao {
 
     /** Cria as tabelas caso ainda não existam. */
     public static void criarTabelas() throws SQLException {
+        restringirArquivo();
         try (Connection c = abrir(); Statement st = c.createStatement()) {
             st.execute("""
                 CREATE TABLE IF NOT EXISTS paciente (
@@ -53,6 +54,20 @@ public final class Conexao {
                     FOREIGN KEY (medico_id) REFERENCES medico(id) ON DELETE CASCADE,
                     UNIQUE (medico_id, data_hora)
                 )""");
+        }
+        restringirArquivo();
+    }
+
+    /** Em sistemas POSIX (Linux/macOS), deixa o arquivo do banco legível só pelo dono. */
+    private static void restringirArquivo() {
+        try {
+            java.nio.file.Path p = java.nio.file.Paths.get("clinica.db");
+            if (java.nio.file.Files.exists(p)) {
+                java.nio.file.Files.setPosixFilePermissions(p,
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+            }
+        } catch (UnsupportedOperationException | java.io.IOException ignored) {
+            // Windows: as permissões do usuário já restringem o acesso
         }
     }
 }

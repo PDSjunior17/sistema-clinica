@@ -24,12 +24,21 @@ public class DashboardDAO {
             "(substr(c.data_hora,7,4) || '-' || substr(c.data_hora,4,2) || '-' || substr(c.data_hora,1,2)"
             + " || ' ' || substr(c.data_hora,12))";
 
-    public int contar(String tabela) throws SQLException {
-        if (!tabela.matches("paciente|medico|consulta")) {
-            throw new IllegalArgumentException(tabela);
-        }
+    public int contarPacientes() throws SQLException {
+        return contar("SELECT COUNT(*) FROM paciente");
+    }
+
+    public int contarMedicos() throws SQLException {
+        return contar("SELECT COUNT(*) FROM medico");
+    }
+
+    public int contarConsultas() throws SQLException {
+        return contar("SELECT COUNT(*) FROM consulta");
+    }
+
+    private int contar(String sqlFixo) throws SQLException {
         try (Connection c = Conexao.abrir(); Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + tabela)) {
+             ResultSet rs = st.executeQuery(sqlFixo)) {
             return rs.next() ? rs.getInt(1) : 0;
         }
     }

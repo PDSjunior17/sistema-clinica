@@ -87,6 +87,8 @@ public class MedicoPanel extends JPanel {
             Util.info(this, "Médico cadastrado com sucesso.");
         } catch (SQLException e) {
             Util.erro(this, Util.mensagemSql(e));
+        } catch (IllegalArgumentException e) {
+            Util.erro(this, e.getMessage());
         }
     }
 

@@ -100,13 +100,14 @@ final class Util {
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
     }
 
-    /** Mensagem amigável para erros comuns do SQLite. */
+    /** Mensagem amigável; detalhes internos do banco não são exibidos ao usuário. */
     static String mensagemSql(java.sql.SQLException e) {
         String m = e.getMessage() == null ? "" : e.getMessage();
         if (m.contains("UNIQUE")) {
             return "Já existe um registro com esse valor único (CPF, CRM ou horário do médico).";
         }
-        return "Erro no banco de dados: " + m;
+        e.printStackTrace(); // detalhe técnico apenas no console
+        return "Não foi possível concluir a operação no banco de dados.";
     }
 
     /** Adiciona um rótulo + campo em um painel GridBagLayout. */
